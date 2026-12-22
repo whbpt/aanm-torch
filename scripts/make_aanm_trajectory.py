@@ -286,7 +286,7 @@ def main():
 
     # --- write multi-model PDB ---
     ref_order = list(data[names[-1]].keys())
-    out_path = f"{d}/{cfg.get('out', cfg['name'] + '_aanm_trajectory.pdb')}"
+    out_path = f"{d}/{cfg.get('out', cfg.get('name', 'aanm') + '_aanm_trajectory.pdb')}"
     write_models(out_path, frames, ref_order)
     size = os.path.getsize(out_path)
     print(f"trajectory: {out_path}, {len(frames)} frames, {size / 1e6:.1f} MB")

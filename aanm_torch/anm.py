@@ -163,9 +163,9 @@ def anm_modes_eigsh(coords, n_modes, cutoff=15.0, gamma=1.0, n_zero=6,
     H = coo_matrix((v, (r, c)), shape=(n3, n3)).tocsr()
     evals, evecs = eigsh(H.astype(np.float64), k=k, sigma=sigma, which="LM")
     order = np.argsort(evals)
-    evals = torch.tensor(np.asarray(evals[order]), dtype=torch.float64,
+    evals = torch.tensor(np.asarray(evals[order]), dtype=coords.dtype,
                          device=coords.device)
-    evecs = torch.tensor(np.asarray(evecs[:, order]), dtype=torch.float64,
+    evecs = torch.tensor(np.asarray(evecs[:, order]), dtype=coords.dtype,
                          device=coords.device)
     return evals[n_zero:n_zero + n_modes], evecs[:, n_zero:n_zero + n_modes]
 

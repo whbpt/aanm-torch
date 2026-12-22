@@ -93,7 +93,7 @@ def reconstruct_backbone(frames_ca, atomsA, atomsB, common, device=None,
                 if q >= 0:
                     src_ca[p, s] = src[common[q]][0]
         sel = valid.nonzero().flatten()
-        slot = torch.full((R,), -1, dtype=torch.long)
+        slot = torch.full((R,), -1, dtype=torch.long, device=device)
         slot[sel] = torch.arange(sel.numel(), device=device)
         return {"keys": keys_flat, "coords": coords, "names": names_flat,
                 "res_pos": rp, "src_ca": torch.tensor(src_ca, dtype=dtype, device=device),
