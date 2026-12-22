@@ -19,6 +19,14 @@
     unicode=true
 ]{hyperref}
 
+\hypersetup{
+    pdftitle={aanm-torch:面向构象动力学的可微弹性网络工具包(技术报告)},
+    pdfauthor={Anonymous},
+    pdfsubject={Differentiable elastic-network toolkit for conformational dynamics: adaptive ANM, sparse normal-mode solvers, SAXS, MinActionPath, ANMPathway, ClustENM and cryo-EM flexible fitting in PyTorch},
+    pdfkeywords={anisotropic network model, adaptive ANM, elastic network model, normal mode analysis, conformational transition, PyTorch, sparse eigensolver, SAXS, cryo-EM flexible fitting, 各向异性网络模型, 自适应 ANM, 构象转变},
+    pdflang={zh-CN}
+}
+
 \geometry{a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
 
 \setlength{\parskip}{0.35em}
@@ -29,7 +37,7 @@
 \begin{center}
 {\LARGE\bfseries aanm-torch:面向构象动力学的可微弹性网络工具包}\\[0.8em]
 {\large 技术报告(v1.2)}\\[0.5em]
-{2026 年 11 月 \quad 开源代码仓库:aanm-torch}
+{2026 年 11 月(2026 年 12 月修订) \quad 开源代码仓库:aanm-torch}
 \end{center}
 
 \vspace{0.5em}
@@ -44,6 +52,51 @@ $6.3\times10^{-13}$)、稀疏优先求解器的实测扩展性(两万残基单�
 与验证。另附一项试点研究:将 ANM 软模式投影作为引导势注入 BioEmu 扩散采样,
 在腺苷酸激酶上实现约 3~\AA 的系综定向牵引,并给出其当前质量局限的诚实评估。
 全部结论由仓库内 59 个单元测试与基准脚本支撑。
+
+\vspace{0.4em}
+\noindent\textbf{关键词}\quad
+各向异性网络模型;自适应 ANM;弹性网络模型;正则模式分析;构象转变路径;
+稀疏特征求解;PyTorch;可微计算;cryo-EM 柔性拟合
+
+\vspace{1.0em}
+
+\begin{center}
+{\large\bfseries aanm-torch: A Differentiable Elastic-Network Toolkit for
+Conformational Dynamics}\\[0.5em]
+{\normalsize Technical report (v1.2), revised December 2026}
+\end{center}
+
+\vspace{0.4em}
+\noindent\textbf{Abstract}\quad
+aanm-torch is a PyTorch rewrite of the ProDy-based adaptive anisotropic network
+model (AANM) morphing pipeline with three goals: a numerically faithful port,
+scaling from roughly 2\,500 to 20\,000 residues, and end-to-end
+differentiability for deep-learning workflows. We report the implementation
+choices, an element-wise comparison against the reference implementation ProDy
+2.4.1 (float64, CPU; SERCA, 994 shared C$\alpha$ atoms): Hessian difference
+$2.5\times10^{-14}$, per-step RMSD difference $6.3\times10^{-13}$, path-frame
+coordinates $4.4\times10^{-12}$~\AA. A sparse-first eigensolver (scipy
+\texttt{eigsh}, shift-invert, assembled from the spring list) solves 10
+non-rigid modes of a 20\,000-residue system in about 2 minutes on two CPU
+threads with $O(\text{springs})$ memory, and a GroEL tetradecamer trajectory
+(1OEL$\to$1AON, 3\,668 nodes) takes 15~s end to end. We further present
+differentiable rewrites of five classic tools (Debye SAXS, MinActionPath, an
+ANMPathway-style two-sided pathway, ClustENM-style ensemble sampling and
+NMFF-style cryo-EM flexible fitting) with their deliberate simplifications and
+validation results; for example, soft-mode-dominated targets are recovered by
+the fitting (cross-correlation $\to1.0000$) whereas deformations outside the
+soft-mode subspace are not. A pilot study steers BioEmu diffusion sampling on
+adenylate kinase (4AKE$\to$1AKE) with ANM soft-mode projection: anchoring plus
+guidance reduces the distance to the closed state from 13.5 to 7.9~\AA\
+($t_0=0.6$, seed 0, four samples per arm), while residue-level geometry remains
+imperfect (about 150 C$\alpha$ clashes below 4~\AA). All statements are backed
+by 59 unit tests and benchmark scripts in the repository.
+
+\vspace{0.4em}
+\noindent\textbf{Keywords}\quad
+anisotropic network model; adaptive ANM; elastic network model; normal mode
+analysis; conformational transition; sparse eigensolver; PyTorch;
+differentiable programming; SAXS; cryo-EM flexible fitting
 
 \vspace{0.6em}
 
@@ -65,7 +118,7 @@ $6.3\times10^{-13}$)、稀疏优先求解器的实测扩展性(两万残基单�
 \end{enumerate}
 
 aanm-torch 以纯 PyTorch 重写整条管线(解析除外),所有张量运算可运行于
-CUDA/MPS/CPU,并保持与参考实现的数值一致性。定位是\textbf{技术报告}:方法学
+CUDA、MPS 或 CPU,并保持与参考实现的数值一致性。定位是\textbf{技术报告}:方法学
 本身属于既有工作,本文的贡献在于忠实移植的验证方法、规模化的工程路径、以及
 可微化带来的新用法。
 
@@ -141,21 +194,23 @@ ANM 网络天然稀疏(15~\AA 截断下每节点数十条边),瓶颈仅在特征
 
 \begin{table}[htbp]
 \centering
-\caption{稀疏求解实测(Mac CPU,2 线程;每次模式求解 10 个非刚体模式)}
+\caption{稀疏求解实测(Apple M5 Pro 的 CPU,2 线程;每次求解 10 个非刚体模式;2026 年 12 月复测)}
 \label{tab:bench}
 \begin{tabular}{rrl}
 \toprule
 体系规模(残基) & 每次求解 & 说明 \\
 \midrule
-2\,000 & 2.2~s & 稠密 eigh 需 14.4~s(6.4$\times$) \\
-5\,000 & 12~s & 稠密路线在此之上不可行 \\
-10\,000 & 34~s & 3 万自由度 \\
-20\,000 & $\approx$2~min & 6 万自由度,内存 $O(\text{边数})$ \\
+500 & 0.13~s & 与稠密 eigh(0.15~s)持平 \\
+1\,000 & 0.66~s & 稠密 eigh 需 1.5~s \\
+2\,000 & 2.1~s & 稠密 eigh 需 13.0~s(6.2$\times$) \\
+5\,000 & 11~s & 稠密路线在此之上不可行 \\
+10\,000 & 32~s & 3 万自由度 \\
+20\,000 & $\approx$2~min & 121~s,6 万自由度,内存 $O(\text{边数})$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-交叉点约在 700 个 C$\alpha$。真实数据端到端:GroEL 十四聚体(1OEL$\to$1AON,
+交叉点在 500$\sim$700 个 C$\alpha$ 之间(500 处持平,700 处稀疏快 1.9 倍)。真实数据端到端:GroEL 十四聚体(1OEL$\to$1AON,
 公共七链组成 3668 节点的整体网络,另七条链作为帽结构滑入)整条轨迹 15~秒。
 诚实的边界:eigsh 走 CPU,GPU 加速的是多状态批量 eigh,两者互补;十万残基级
 (病毒衣壳)需要 RTB 块降维,尚未实现。
@@ -216,8 +271,8 @@ MinActionPath\cite{franklin2007} 启发;\textbf{取舍}:势能项按端点能量
 
 双向自适应步进加\textbf{逐步软化弛豫}:每帧相对前一帧的位移严格投影到当前
 网络最软模式子空间。验证:内部步的刚性能量占比 $<10^{-8}$(可精确检验的物理
-判据)。\textbf{取舍}:原版 web 服务器(2015 年上线的两态路径服务 ANMPathway.o)
-的过渡态搜索被简化为软化判据;汇入固定端点的收尾步豁免(锚点不可重投影)。
+判据)。\textbf{取舍}:原版 ANMPathway(两态 ANM 路径方法\cite{das2014})在切换
+势垒上的过渡态搜索被简化为软化判据;汇入固定端点的收尾步豁免(锚点不可重投影)。
 
 \subsection{ClustENM 系综采样}
 
@@ -277,73 +332,93 @@ BioEmu $\geq$1.3 的 steering 框架(自定义势 + 粒子重采样无偏修正;
 
 \section{可复现性}
 
-仓库(aanm-torch,含 59 个单元测试:几何
-(Kabsch/旋转插照)、Hessian 手算值与对称性、三求解器互检、clash 语义、重建
-连续性、批量-串行一致、蛋白与核酸端到端轨迹,以及 ProDy 对照(子进程运行
-设计者 venv 的 ProDy 2.4.1,逐步 RMSD 差 $\leq10^{-9}$)。运行环境仅需
+仓库 aanm-torch 含 59 个单元测试:几何
+(Kabsch/旋转插值)、Hessian 手算值与对称性、三求解器互检、clash 语义、重建
+连续性、批量-串行一致、蛋白与核酸端到端轨迹,以及与 ProDy 2.4.1 的对照测试
+(子进程运行,逐步 RMSD 差 $\leq10^{-9}$;ProDy 或测试数据缺失时自动跳过)。运行环境仅需
 \texttt{torch>=2.0} 与 \texttt{numpy},稀疏求解加 \texttt{scipy}。基准脚本
 \texttt{experiments/04\_bench\_sparse.py} 复现表~\ref{tab:bench}。
 
-\begin{thebibliography}{9}\small
+% All bibliographic data below were checked entry by entry against Crossref / PubMed.
+\begin{thebibliography}{99}\small
 
 \bibitem{atilgan2001}
 Atilgan AR, Durell SR, Jernigan RL, Demirel MC, Keskin O, Bahar I.
-Anisotropy of fluctuation dynamics of proteins with an elastic-network model.
-\emph{Biophysical Journal}, 2001, 80: 505--515.
+Anisotropy of fluctuation dynamics of proteins with an elastic network model.
+\emph{Biophysical Journal}, 2001, 80(1): 505--515.
+\href{https://doi.org/10.1016/S0006-3495(01)76033-X}{doi:10.1016/S0006-3495(01)76033-X}.
 
 \bibitem{bakan2011}
 Bakan A, Meireles LM, Bahar I.
 ProDy: protein dynamics inferred from theory and experiments.
 \emph{Bioinformatics}, 2011, 27(11): 1575--1577.
+\href{https://doi.org/10.1093/bioinformatics/btr168}{doi:10.1093/bioinformatics/btr168}.
 
 \bibitem{bakan2014}
-Bakan A, Dutta A, Maiorov V, Bahar I.
-Evol and ProDy for bridging protein sequence structure and dynamics.
+Bakan A, Dutta A, Mao W, Liu Y, Chennubhotla C, Lezon TR, Bahar I.
+Evol and ProDy for bridging protein sequence evolution and structural dynamics.
 \emph{Bioinformatics}, 2014, 30(18): 2681--2683.
+\href{https://doi.org/10.1093/bioinformatics/btu336}{doi:10.1093/bioinformatics/btu336}.
 
 \bibitem{yang2009}
 Yang Z, M\'ajek P, Bahar I.
 Allosteric transitions of supramolecular systems explored by network models:
 application to chaperonin GroEL.
-\emph{Biophysical Journal}, 2009, 96(11): 4438--4446.
+\emph{PLoS Computational Biology}, 2009, 5(4): e1000360.
+\href{https://doi.org/10.1371/journal.pcbi.1000360}{doi:10.1371/journal.pcbi.1000360}.
 
 \bibitem{kabsch1976}
 Kabsch W.
 A solution for the best rotation to relate two sets of vectors.
-\emph{Acta Crystallographica A}, 1976, 32: 922--923.
+\emph{Acta Crystallographica A}, 1976, 32(5): 922--923.
+\href{https://doi.org/10.1107/S0567739476001873}{doi:10.1107/S0567739476001873}.
+
+\bibitem{debye1915}
+Debye P.
+Zerstreuung von R\"ontgenstrahlen.
+\emph{Annalen der Physik}, 1915, 351(6): 809--823.
+\href{https://doi.org/10.1002/andp.19153510606}{doi:10.1002/andp.19153510606}.
 
 \bibitem{franklin2007}
 Franklin J, Koehl P, Doniach S, Delarue M.
-MinActionPath: maximum probability path for kinetic modeling of biomolecular
-structural changes.
-\emph{Journal of Chemical Physics}, 2007, 127: 175101.
+MinActionPath: maximum likelihood trajectory for large-scale structural
+transitions in a coarse-grained locally harmonic energy landscape.
+\emph{Nucleic Acids Research}, 2007, 35(Web Server issue): W477--W482.
+\href{https://doi.org/10.1093/nar/gkm342}{doi:10.1093/nar/gkm342}.
+
+\bibitem{das2014}
+Das A, Gur M, Cheng MH, Jo S, Bahar I, Roux B.
+Exploring the conformational transitions of biomolecular systems using a simple
+two-state anisotropic network model.
+\emph{PLoS Computational Biology}, 2014, 10(4): e1003521.
+\href{https://doi.org/10.1371/journal.pcbi.1003521}{doi:10.1371/journal.pcbi.1003521}.
 
 \bibitem{kurkcuoglu2016}
-Kuruko\u{g}lu Z, Doruker M.
-ClustENM: ENM-based sampling of conformational space coupled with clustering.
-\emph{Proteins}, 2016, 84: 596--607.
+Kurko\u{g}lu Z, Bahar I, Doruker P.
+ClustENM: ENM-based sampling of essential conformational space at full atomic
+resolution.
+\emph{Journal of Chemical Theory and Computation}, 2016, 12(9): 4549--4562.
+\href{https://doi.org/10.1021/acs.jctc.6b00319}{doi:10.1021/acs.jctc.6b00319}.
 
 \bibitem{tama2004}
 Tama F, Miyashita O, Brooks CL III.
 Flexible multi-scale fitting of atomic structures into low-resolution electron
 density maps with elastic network normal mode analysis.
 \emph{Journal of Molecular Biology}, 2004, 337(4): 985--999.
+\href{https://doi.org/10.1016/j.jmb.2004.01.048}{doi:10.1016/j.jmb.2004.01.048}.
 
 \bibitem{schroder2007}
 Schr\"oder GF, Brunger AT, Levitt M.
 Combining efficient conformational sampling with a deformable elastic network
-to facilitate the simultaneous fitting of low-resolution X-ray and cryo-EM
-data. \emph{Structure}, 2007, 15(8): 915--925.
-
-\bibitem{debye1915}
-Debye P.
-Zerstreuung von R\"ontgenstrahlen.
-\emph{Annalen der Physik}, 1915, 351: 809--823.
+model facilitates structure refinement at low resolution.
+\emph{Structure}, 2007, 15(12): 1630--1641.
+\href{https://doi.org/10.1016/j.str.2007.09.021}{doi:10.1016/j.str.2007.09.021}.
 
 \bibitem{lewis2025}
-Lewis M, Wu T, et al.
-Learning to emulate protein equilibrium ensemble dynamics with diffusion
-models. \emph{Science Advances}, 2025. doi:10.1126/science.adv9817
+Lewis S, Hempel T, Jim\'enez-Luna J, et al.
+Scalable emulation of protein equilibrium ensembles with generative deep
+learning. \emph{Science}, 2025, 389(6761): eadv9817.
+\href{https://doi.org/10.1126/science.adv9817}{doi:10.1126/science.adv9817}
 (preprint: bioRxiv 2024.12.05.626885).
 
 \end{thebibliography}
