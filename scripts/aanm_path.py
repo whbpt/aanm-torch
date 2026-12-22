@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AANM endpoint-to-endpoint path with atom reconstruction + clash metrics.
 
-Torch rewrite of designer/machine/scripts/aanm_path.py (ProDy backend replaced
+Torch rewrite of the original ProDy-based aanm_path.py (ProDy backend replaced
 by aanm_torch; runs on CUDA/MPS/CPU via --device).
 
 Usage: python scripts/aanm_path.py <stateA.pdb> <stateB.pdb> <n_steps> [out_prefix]

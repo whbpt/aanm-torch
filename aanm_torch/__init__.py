@@ -1,12 +1,15 @@
-"""AANM (Adaptive Anisotropic Network Model) morph tools, PyTorch rewrite.
+"""aanm-torch: adaptive ANM (anisotropic network model) conformational dynamics in PyTorch.
 
-Replaces the ProDy-based scripts in designer/machine/scripts/ with a pure
-torch implementation that runs on CUDA (or MPS / CPU). The AANM stepping
-algorithm is a faithful port of ProDy's calcAdaptiveANM(AANM_ONEWAY).
+A pure-torch, numerically faithful rewrite of the ProDy-based adaptive ANM (AANM)
+morphing pipeline (one-way and alternating stepping, ``calcAdaptiveANM`` semantics)
+that runs on CUDA, MPS or CPU, scales to ~20,000 residues through sparse solvers,
+and is differentiable end to end. Also provides torch rewrites of five classic tools
+(Debye SAXS, MinActionPath, ANMPathway-style pathway, ClustENM-style sampling,
+NMFF-style cryo-EM flexible fitting). See README.md.
 """
 import torch
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 AANM_ONEWAY = 1
 

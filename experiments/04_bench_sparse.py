@@ -7,7 +7,7 @@ modes, and one full adaptive step (Hessian + solve + update). Dense eigh is
 timed where still feasible to show the crossover.
 
 Run with a scipy-healthy python, e.g.:
-    .venv-bioemu/bin/python experiments/04_bench_sparse.py
+    .venv/bin/python experiments/04_bench_sparse.py
 """
 import sys
 import time

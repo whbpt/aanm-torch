@@ -1,11 +1,13 @@
 """Parity test against ProDy's calcAdaptiveANM (SERCA, ProDy 2.4.1).
 
-ProDy and torch live in different interpreters on this machine (the Levin
-ligandmpnn env has torch but a broken scipy.sparse that ProDy's import chain
-needs), so the reference run happens in a subprocess of the designer venv and
-is compared in-process. Skipped when either side is unavailable.
+ProDy and torch may live in different interpreters, so the reference run happens
+in a subprocess of a Python that has ProDy and is compared in-process. Point
+``AANM_PRODY_PYTHON`` at that interpreter and ``AANM_SERCA_DIR`` at a directory
+holding ``E1_2Ca_aligned.pdb`` and ``E1_ATP_aligned.pdb``. The test is skipped
+when either is unavailable.
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -18,8 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aanm_torch.adaptive import calc_adaptive_anm_one_way  # noqa: E402
 from aanm_torch.pdbio import ca_of, parse_bb  # noqa: E402
 
-PRODY_PY = Path("/Users/cybertruck/Documents/designer/machine/.venv-morph/bin/python")
-SERCA = Path("/Users/cybertruck/Documents/designer/machine/machines/serca")
+_LOCAL = Path.home() / "Documents" / "designer" / "machine"
+PRODY_PY = Path(os.environ.get("AANM_PRODY_PYTHON", _LOCAL / ".venv-morph" / "bin" / "python"))
+SERCA = Path(os.environ.get("AANM_SERCA_DIR", _LOCAL / "machines" / "serca"))
 
 DRIVER = """
 import json
@@ -50,8 +53,9 @@ json.dump(rmsds, open("__OUT__", "w"))
 """
 
 
-@unittest.skipIf(not PRODY_PY.exists(), "designer .venv-morph python missing")
-@unittest.skipIf(not (SERCA / "E1_2Ca_aligned.pdb").exists(), "SERCA fixtures missing")
+@unittest.skipIf(not PRODY_PY.exists(), "ProDy interpreter not found (set AANM_PRODY_PYTHON)")
+@unittest.skipIf(not (SERCA / "E1_2Ca_aligned.pdb").exists(),
+                 "SERCA fixtures not found (set AANM_SERCA_DIR)")
 class TestProDyParity(unittest.TestCase):
     def test_one_way_rmsds_match(self):
         with tempfile.TemporaryDirectory() as tmp:

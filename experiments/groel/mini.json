@@ -1,6 +1,6 @@
 {
   "name": "groel_sparse_test",
-  "dir": "/Users/cybertruck/Documents/AANM/experiments/groel",
+  "dir": "experiments/groel",
   "states": [
     {"file": "state_closed.pdb", "name": "closed7"},
     {"file": "state_bullet.pdb", "name": "bullet14"}
