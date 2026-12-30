@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use aanm-torch in academic work, cite this software and its technical report."
+type: software
+title: "aanm-torch: a differentiable elastic-network toolkit for conformational dynamics"
+version: 1.2.0
+date-released: 2026-12-22
+abstract: >-
+  PyTorch toolkit for anisotropic network model (ANM) and normal mode analysis
+  (NMA) conformational dynamics, including a numerically faithful rewrite of
+  ProDy's adaptive ANM (calcAdaptiveANM) pipeline, sparse solvers for systems up
+  to about 20,000 residues, and differentiable rewrites of Debye SAXS,
+  MinActionPath, an ANMPathway-style two-sided pathway, ClustENM-style sampling,
+  and NMFF-style cryo-EM flexible fitting.
+authors:
+  - name: "Anonymous"
+repository-code: "https://github.com/whbpt/aanm-torch"
+url: "https://github.com/whbpt/aanm-torch"
+license-url: "https://github.com/whbpt/aanm-torch/blob/main/LICENSE"
+keywords:
+  - adaptive ANM
+  - anisotropic network model
+  - conformational transition
+  - cryo-EM flexible fitting
+  - differentiable simulation
+  - elastic network model
+  - normal mode analysis
+  - ProDy
+  - protein dynamics
+  - PyTorch
+  - SAXS

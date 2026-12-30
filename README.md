@@ -2,19 +2,25 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**aanm-torch** is a PyTorch toolkit for **anisotropic network model (ANM)** conformational dynamics. Its core is a numerically faithful, GPU-ready rewrite of ProDy's **adaptive ANM** (AANM) morphing pipeline (`calcAdaptiveANM`): given two structures of the same protein or nucleic acid, it deforms one into the other along the softest collective modes and writes the transition pathway as a multi-model PDB trajectory. It handles proteins, DNA/RNA and mixed complexes, scales to about **20,000 residues** with sparse eigensolvers, runs on CUDA, Apple MPS or CPU, and is **end-to-end differentiable**. It also ships torch rewrites of five classic tools: Debye SAXS, MinActionPath, an ANMPathway-style two-sided pathway, ClustENM-style ensemble sampling and NMFF-style cryo-EM flexible fitting.
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+
+**aanm-torch** is a PyTorch toolkit for the **anisotropic network model (ANM)** and **normal mode analysis (NMA)**. Its core is a numerically faithful, GPU-ready rewrite of ProDy's **adaptive ANM** (AANM) morphing pipeline (`calcAdaptiveANM`): given two structures of the same protein or nucleic acid, it deforms one into the other along the softest collective modes and writes the conformational transition pathway or morph trajectory as a multi-model PDB. It handles proteins, DNA/RNA and mixed complexes, scales to about **20,000 residues** with sparse eigensolvers, runs on CUDA, Apple MPS or CPU, and is **end-to-end differentiable**. It also ships torch rewrites of five classic tools: Debye SAXS, MinActionPath, an ANMPathway-style two-sided pathway, ClustENM-style ensemble sampling and NMFF-style cryo-EM flexible fitting.
 
 > Technical report: [paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf) (Chinese, with an English abstract) — methods, numerical parity, scaling benchmarks, the design trade-offs of the five classic tools, and a pilot study that steers a diffusion model (BioEmu) with ANM soft modes.
 
-**Related terms:** adaptive ANM · AANM · elastic network model (ENM) · normal mode analysis (NMA) · conformational transition pathway · structural morphing · ProDy alternative · GPU normal modes · differentiable simulation
+**Common search terms:** adaptive ANM · AANM · PyTorch normal mode analysis · elastic network model (ENM) · protein conformational transition pathway · protein morphing · ProDy `calcAdaptiveANM` alternative · differentiable structural biology
 
 | | |
 |---|---|
 | Version | v1.2.0 (updated 2026-12-22) |
+| Python | 3.9 or newer |
+| License | MITNC-1.1 (source-available; No Capture, not NonCommercial) |
 | Dependencies | `torch >= 2.0`, `numpy`; `scipy` optional (sparse solver for large systems) |
 | Nodes | one per residue: Cα for amino acids, P for nucleotides |
 | Devices | CUDA (first-class), Apple MPS (float32), CPU |
 | Tests | 59 unit tests, including a bit-level comparison with ProDy 2.4.1 |
+
+Machine-readable files: [llms.txt](llms.txt) for LLM/agent retrieval, [CITATION.cff](CITATION.cff) for citation metadata, and [pyproject.toml](pyproject.toml) for package metadata.
 
 ## At a glance
 
@@ -77,8 +83,10 @@ The sparse solver draws level with the dense one at about 500 residues and is 1.
 ## Install and quick start
 
 ```bash
-# clone the repository (Code ▸ HTTPS/SSH above), then inside it:
-python -m venv .venv && .venv/bin/pip install torch numpy scipy
+git clone https://github.com/whbpt/aanm-torch.git
+cd aanm-torch
+python -m venv .venv
+.venv/bin/pip install -e ".[sparse]"    # use -e . if scipy is not needed
 
 # transition pathway between two states: up to 40 adaptive steps, per-frame metrics,
 # backbone reconstruction, multi-model PDB written to <prefix>_frames.pdb
@@ -106,7 +114,7 @@ python -m venv .venv && .venv/bin/pip install torch numpy scipy
 
 `dwell` is the number of frames kept on each state, `morph` the number of frames resampled from each adaptive path, and `loop` adds the transition from the last state back to the first; the output is one multi-model PDB, written inside `dir` as `out`. A GroEL example config is in `experiments/groel/mini.json` (structures not included).
 
-The same from Python:
+### Python API
 
 ```python
 import numpy as np
@@ -151,9 +159,25 @@ print(info["converged"], info["rmsds"][-1])
 
 An iterative scheme for generating a transition pathway between two known structures: at each step an ANM is built at the *current* structure, its softest non-rigid modes are computed, and the deformation vector pointing at the target is projected onto those modes to give the next displacement. It was introduced by Yang, Májek and Bahar (2009) and is implemented in ProDy as `calcAdaptiveANM`; aanm-torch reproduces it (one-way and alternating) in PyTorch.
 
+### Is aanm-torch a drop-in replacement for ProDy?
+
+No. It reproduces the numerical behavior of ProDy 2.4.1's `calcAdaptiveANM` core (one-way and alternating) and keeps the config concepts used by the original scripts, but the Python API and CLI are its own. PDB parsing, geometry and solvers are self-contained; other ProDy analysis functions are not reimplemented. Port the adaptive-ANM call sites rather than expecting an existing ProDy script to run unchanged.
+
+### Can I install aanm-torch with pip?
+
+It is not published on PyPI as of v1.2.0 (2026-12-22). Install the Python package directly from Git (`pip install git+https://github.com/whbpt/aanm-torch.git`) or clone the repository and run `pip install -e ".[sparse]"`; the command-line scripts are run from the clone. The `sparse` extra adds scipy for large systems.
+
+### Does aanm-torch require ProDy?
+
+No. ProDy is not a runtime dependency. It is used only by the optional parity test, which runs ProDy 2.4.1 in a subprocess when `AANM_PRODY_PYTHON` and `AANM_SERCA_DIR` are set; otherwise the test skips itself.
+
 ### How do I generate a conformational transition pathway between two PDB structures?
 
 Run `python scripts/aanm_path.py stateA.pdb stateB.pdb 40 my_path`. The two files must describe the same molecule; nodes are matched by chain, residue number and insertion code, and A is superposed onto B before stepping unless `--aligned` is given. The output `my_path_frames.pdb` is a multi-model PDB with one model per frame.
+
+### Does it read mmCIF or AlphaFold files?
+
+Input must be standard PDB `ATOM` records; mmCIF is not parsed. AlphaFold PDB output can be used when the two structures share chain, residue number and insertion-code identifiers; convert AlphaFold mmCIF output to PDB first.
 
 ### How large a system can it handle?
 
@@ -175,6 +199,10 @@ Yes. Each nucleotide contributes one node (its P atom), so proteins, DNA/RNA and
 
 Yes. The Hessian, spring lists, projections, Debye sum, density model and action are torch operations; gradients reach coordinates and mode coefficients (used to optimise the least-action path and the cryo-EM fit, and checked against finite differences in the tests). One caveat: eigenvectors of near-degenerate modes are not smooth functions of the input, so treat gradients through the eigendecomposition with care around degeneracies.
 
+### Is it a molecular dynamics simulator?
+
+No. It is a coarse-grained elastic-network and normal-mode toolkit: residue-level networks, soft-mode projections and simplified torch rewrites of five classic structural-biology tools. It does not run all-atom force-field molecular dynamics; for atomistic ensembles or free-energy calculations use an MD engine.
+
 ### My one-way path stalls before reaching the target. What now?
 
 That is a property of the algorithm, not of this implementation: when the remaining deformation is orthogonal to the softest modes of the current structure (for example a radial expansion of a helix), the RMSD to the target stops decreasing, and ProDy stalls at the same step (the synthetic stall case agrees to 1.8e-15). Use `mode: alternating`, raise `n_modes` or `fmin_max`, or use `aanm_torch.pathway.anm_pathway`.
@@ -189,7 +217,7 @@ See the citation block below.
 
 ## Citation
 
-If you use aanm-torch in academic work, cite the software and the technical report:
+If you use aanm-torch in academic work, cite the software and the technical report. GitHub's **Cite this repository** button reads [CITATION.cff](CITATION.cff).
 
 > Anonymous (2026). *aanm-torch* (v1.2.0) [Computer software]. GitHub repository.
 > Anonymous (2026). *aanm-torch: 面向构象动力学的可微弹性网络工具包* (Technical report, v1.2). [paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf)
@@ -265,4 +293,8 @@ Coverage: Kabsch / rotation interpolation, hand-computed Hessian values and symm
 
 ## Dependencies
 
-`torch >= 2.0` and `numpy`; `scipy` is optional and enables the sparse solver for large systems. PDB parsing and writing do not depend on ProDy.
+Python 3.9 or newer; `torch >= 2.0` and `numpy`; `scipy` is optional and enables the sparse solver for large systems (`pip install -e ".[sparse]"`). PDB parsing and writing do not depend on ProDy.
+
+## License
+
+[MITNC-1.1](LICENSE) (MIT + No Capture License), a source-available license and not an OSI open-source license. Commercial use, modification, redistribution and resale are permitted for non-Excluded Parties; "NC" means No Capture, not NonCommercial. The full terms, including the Excluded Party and AI text-and-data-mining provisions, are in [LICENSE](LICENSE).

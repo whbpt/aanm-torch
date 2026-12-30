@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aanm-torch"
+version = "1.2.0"
+description = "PyTorch adaptive anisotropic network model (ANM) toolkit for conformational transition pathways, morph trajectories, and differentiable structural-biology tools."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Anonymous" }]
+license = "LicenseRef-MITNC-1.1"
+license-files = ["LICENSE"]
+dependencies = [
+    "torch>=2.0",
+    "numpy",
+]
+keywords = [
+    "adaptive ANM",
+    "anisotropic network model",
+    "conformational transition",
+    "cryo-EM flexible fitting",
+    "differentiable simulation",
+    "elastic network model",
+    "normal mode analysis",
+    "ProDy",
+    "protein dynamics",
+    "protein morphing",
+    "PyTorch",
+    "SAXS",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.optional-dependencies]
+sparse = ["scipy"]
+
+[project.urls]
+Homepage = "https://github.com/whbpt/aanm-torch"
+Repository = "https://github.com/whbpt/aanm-torch"
+Issues = "https://github.com/whbpt/aanm-torch/issues"
+Documentation = "https://github.com/whbpt/aanm-torch#readme"
+Citation = "https://github.com/whbpt/aanm-torch/blob/main/CITATION.cff"
+"Technical report" = "https://github.com/whbpt/aanm-torch/blob/main/paper/aanm-torch-tr.pdf"
+
+[tool.setuptools.packages.find]
+include = ["aanm_torch*"]
+namespaces = false

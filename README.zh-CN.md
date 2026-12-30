@@ -2,19 +2,25 @@
 
 **简体中文** | [English](README.md)
 
-**aanm-torch** 是用 **PyTorch** 重写的**各向异性网络模型(ANM)**构象动力学工具包。核心是 ProDy **自适应 ANM**(AANM,`calcAdaptiveANM`)形变管线的忠实移植:给定同一蛋白或核酸的两个构象,沿最软的集体模式把一个形变到另一个,把转变路径写成多模型 PDB 轨迹。支持蛋白质、DNA/RNA 及混合复合物,靠稀疏特征求解做到约 **2 万个残基**,可在 CUDA、Apple MPS 或 CPU 上运行,并且**全程可微**。另附五个经典工具的 torch 重写:Debye SAXS、MinActionPath、ANMPathway 式双向路径、ClustENM 式系综采样、NMFF 式 cryo-EM 柔性拟合。
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+
+**aanm-torch** 是用 **PyTorch** 重写的**各向异性网络模型(ANM)**与**正则模式分析(NMA)**工具包。核心是 ProDy **自适应 ANM**(AANM,`calcAdaptiveANM`)形变管线的忠实移植:给定同一蛋白或核酸的两个构象,沿最软的集体模式把一个形变到另一个,把构象转变路径或 morph 轨迹写成多模型 PDB。支持蛋白质、DNA/RNA 及混合复合物,靠稀疏特征求解做到约 **2 万个残基**,可在 CUDA、Apple MPS 或 CPU 上运行,并且**全程可微**。另附五个经典工具的 torch 重写:Debye SAXS、MinActionPath、ANMPathway 式双向路径、ClustENM 式系综采样、NMFF 式 cryo-EM 柔性拟合。
 
 > 技术报告:[paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf)(中文,含英文摘要;方法、数值对照、规模基准、五个经典工具重写的取舍、BioEmu 引导试点;LaTeX 源在同目录)。
 
-**相关术语:** 自适应 ANM · AANM · 弹性网络模型 · 正则模式分析 · 构象转变路径 · 结构形变(morph)· ProDy 替代 · GPU 正则模式 · 可微模拟
+**常见检索词:** 自适应 ANM · AANM · PyTorch 正则模式分析 · 弹性网络模型(ENM)· 蛋白构象转变路径 · 蛋白 morph · ProDy `calcAdaptiveANM` 替代 · 可微结构生物学
 
 | | |
 |---|---|
 | 版本 | v1.2.0(2026-12-22 更新) |
+| Python | 3.9 或更新 |
+| 许可证 | MITNC-1.1(源码可用;No Capture,不是 NonCommercial) |
 | 依赖 | `torch >= 2.0`、`numpy`;`scipy` 可选(大体系的稀疏求解) |
 | 节点 | 每个残基一个:氨基酸取 Cα,核苷酸取 P |
 | 设备 | CUDA(一等公民)、Apple MPS(float32)、CPU |
 | 测试 | 59 个单元测试,含与 ProDy 2.4.1 的逐位对照 |
+
+机器可读文件:[llms.txt](llms.txt) 供 LLM/agent 检索,[CITATION.cff](CITATION.cff) 供引用元数据,[pyproject.toml](pyproject.toml) 供包元数据。
 
 ## 一眼看懂
 
@@ -104,8 +110,10 @@ tests/                    # 59 个 unittest 用例 + ProDy 对比
 ## 用法
 
 ```bash
-# 克隆本仓库后,在仓库根目录:
-python -m venv .venv && .venv/bin/pip install torch numpy scipy
+git clone https://github.com/whbpt/aanm-torch.git
+cd aanm-torch
+python -m venv .venv
+.venv/bin/pip install -e ".[sparse]"    # 不需要 scipy 时改用 -e .
 
 # 两状态间的转变路径:最多 40 步自适应步进,逐帧打印指标,
 # 重建主链并写出多模型 PDB 到 <prefix>_frames.pdb
@@ -133,7 +141,7 @@ python -m venv .venv && .venv/bin/pip install torch numpy scipy
 
 `dwell` 是每个状态上停留的帧数,`morph` 是从每条自适应路径里重采样的帧数,`loop` 为真时再加上从最后一个状态回到第一个的转换;输出是一个多模型 PDB,写在 `dir` 目录下、文件名为 `out`。GroEL 的示例 config 在 `experiments/groel/mini.json`(结构文件不随仓库提供)。
 
-在 Python 里做同样的事:
+### Python API
 
 ```python
 import numpy as np
@@ -216,9 +224,25 @@ print(info["converged"], info["rmsds"][-1])
 
 在两个已知结构之间生成转变路径的迭代方法:每一步在**当前**结构处建 ANM、算出最软的非刚体模式,再把指向目标的形变向量投影到这些模式上,得到下一位移。由 Yang、Májek 和 Bahar(2009)提出,ProDy 里是 `calcAdaptiveANM`;aanm-torch 用 PyTorch 复现了它(单向与交替两种)。
 
+### aanm-torch 能直接替换 ProDy 吗?
+
+不能直接当 API 替代品。它复现了 ProDy 2.4.1 `calcAdaptiveANM` 核心的数值行为(单向与交替),也沿用原脚本的配置概念,但 Python API 和命令行接口是自己的。PDB 解析、几何和求解器均自包含,ProDy 的其他分析函数没有重写。迁移时改自适应 ANM 的调用处,不要假设现有 ProDy 脚本能原样运行。
+
+### 能用 pip 安装吗?
+
+截至 v1.2.0(2026-12-22)尚未发布到 PyPI。可以直接从 Git 安装 Python 包:`pip install git+https://github.com/whbpt/aanm-torch.git`;也可以克隆仓库后运行 `pip install -e ".[sparse]"`,命令行脚本在仓库内执行。`sparse` 额外项会装上大体系需要的 scipy。
+
+### 运行需要 ProDy 吗?
+
+不需要。ProDy 不是运行时依赖,只用于可选的数值对照测试:设置 `AANM_PRODY_PYTHON` 和 `AANM_SERCA_DIR` 后,测试会在子进程里运行 ProDy 2.4.1;缺这两个环境变量就自动跳过。
+
 ### 怎么在两个 PDB 结构之间生成构象转变路径?
 
 运行 `python scripts/aanm_path.py stateA.pdb stateB.pdb 40 my_path`。两个文件必须是同一个分子;节点按链、残基号和插入码匹配,除非给 `--aligned`,否则 A 会先叠合到 B 再步进。输出的 `my_path_frames.pdb` 是一帧一个 model 的多模型 PDB。
+
+### 能读 mmCIF 或 AlphaFold 文件吗?
+
+输入必须是标准 PDB `ATOM` 记录,不解析 mmCIF。AlphaFold 的 PDB 输出可用,前提是两个结构的链、残基号和插入码能对上;AlphaFold 的 mmCIF 输出要先转成 PDB。
 
 ### 体系能做多大?
 
@@ -240,6 +264,10 @@ print(info["converged"], info["rmsds"][-1])
 
 可微。Hessian、键列表、投影、Debye 求和、密度模型和作用量都是 torch 运算,梯度能传到坐标和模式系数(最小作用量路径和 cryo-EM 拟合就是这么优化的,测试里和有限差分对过)。一个注意点:近简并模式的特征向量对输入不是光滑函数,经过特征分解求梯度时在简并点附近要当心。
 
+### 它是分子动力学模拟器吗?
+
+不是。它是粗粒化的弹性网络与正则模式工具包:残基级网络、软模式投影,以及五个经典结构生物学工具的简化 torch 重写。它不跑全原子力场分子动力学;需要原子级系综或自由能计算时,应使用 MD 引擎。
+
 ### 单向路径到不了目标就停了,怎么办?
 
 这是算法本身的性质:剩下的形变和当前结构的最软模式正交时(比如螺旋的径向扩张),到目标的 RMSD 不再下降,ProDy 会在同一步停滞(合成停滞用例一致到 1.8e-15)。用 `mode: alternating`、加大 `n_modes` 或 `fmin_max`,或者用 `aanm_torch.pathway.anm_pathway`。
@@ -254,7 +282,7 @@ print(info["converged"], info["rmsds"][-1])
 
 ## 引用
 
-学术工作中使用 aanm-torch,请引用软件和技术报告:
+学术工作中使用 aanm-torch,请引用软件和技术报告。GitHub 的 **Cite this repository** 按钮读取 [CITATION.cff](CITATION.cff)。
 
 > Anonymous (2026). *aanm-torch* (v1.2.0) [Computer software]. GitHub repository.
 > Anonymous (2026). *aanm-torch: 面向构象动力学的可微弹性网络工具包*(技术报告,v1.2)。[paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf)
@@ -295,4 +323,8 @@ python -m unittest discover -s tests -t .     # 59 个用例,CPU 上约 25 秒
 
 ## 依赖
 
-`torch >= 2.0`、`numpy`;大体系稀疏求解可选 `scipy`。PDB 解析与写出不依赖 ProDy。
+Python 3.9 或更新;`torch >= 2.0`、`numpy`;大体系稀疏求解可选 `scipy`(`pip install -e ".[sparse]"`)。PDB 解析与写出不依赖 ProDy。
+
+## 许可证
+
+[MITNC-1.1](LICENSE)(MIT + No Capture License),属于源码可用许可证,不是 OSI 开源许可证。非 Excluded Party 可以商用、修改、再分发和转售;这里的 NC 是 No Capture,不是 NonCommercial。完整条款(含 Excluded Party 与 AI 文本/数据挖掘限制)见 [LICENSE](LICENSE)。

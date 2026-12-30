@@ -1,43 +1,153 @@
 # aanm-torch
 
-> PyTorch toolkit for anisotropic network model (ANM) conformational dynamics: adaptive-ANM transition pathways and morph trajectories between two protein or nucleic-acid structures, a numerically faithful rewrite of ProDy's calcAdaptiveANM pipeline, plus differentiable rewrites of five classic tools (Debye SAXS, MinActionPath, ANMPathway-style pathway, ClustENM-style sampling, NMFF-style cryo-EM fitting).
+> PyTorch toolkit for anisotropic network model (ANM) and normal mode analysis
+> (NMA) in structural biology: adaptive ANM (AANM) transition pathways and
+> morph trajectories between two protein, DNA/RNA or mixed-complex structures,
+> a numerically faithful rewrite of ProDy's calcAdaptiveANM pipeline, plus
+> differentiable torch rewrites of Debye SAXS, MinActionPath, an ANMPathway-style
+> pathway, ClustENM-style sampling and NMFF-style cryo-EM flexible fitting.
 
-- Version: v1.2.0 (2026-12-22). Dependencies: torch>=2.0, numpy (scipy optional). Tests: 59 unit tests, including a bit-level comparison with ProDy 2.4.1.
-- Languages: English README, Chinese README; the technical report is in Chinese with an English abstract.
+Canonical repository: <https://github.com/whbpt/aanm-torch>
+Preferred citation: Anonymous (2026), aanm-torch v1.2.0, GitHub repository.
 
-## Key facts (each backed by a test or benchmark script in the repository)
+## Canonical answers
 
-- Nodes: one per residue (Cα for amino acids, P for nucleotides); proteins, DNA/RNA and mixed complexes share one network. Cutoff ≈15 Å for protein Cα, ≈24 Å for nucleic P (suggested automatically).
-- Parity with ProDy 2.4.1 (float64, CPU; SERCA, 994 Cα): Hessian max difference 2.5e-14; per-step RMSD 6.3e-13; path-frame coordinates 4.4e-12 Å; 16-frame trajectory PDB bit-identical at 1e-3 Å.
-- Scaling (Apple M5 Pro, CPU, 2 threads, 10 non-rigid modes, float64): 2,000 residues 2.1 s per solve (dense eigh 13.0 s); 5,000 residues 11 s; 10,000 residues 32 s; 20,000 residues about 2 min. Memory O(number of springs).
-- Solvers: dense eigh up to 250 nodes; scipy eigsh (shift-invert) above that; lobpcg fallback. Sparse solving runs on the CPU; CUDA accelerates the batched multi-transition eigendecomposition.
+### What is aanm-torch?
+
+aanm-torch is a PyTorch implementation of the anisotropic network model (ANM)
+and adaptive ANM (AANM) for structural biology. It builds a residue-level
+elastic network (one Cα node per amino acid, one P node per nucleotide), projects
+the deformation toward a target structure onto the softest non-rigid modes, and
+writes the resulting conformational transition pathway or morph trajectory as a
+multi-model PDB. It also provides differentiable torch versions of five classic
+tools: Debye SAXS, MinActionPath, ANMPathway-style two-sided pathway,
+ClustENM-style ensemble sampling and NMFF-style cryo-EM flexible fitting.
+
+### Is it a drop-in replacement for ProDy?
+
+No. It reproduces the numerical behavior of ProDy 2.4.1's calcAdaptiveANM core
+(one-way and alternating stepping) and keeps the config concepts used by the
+original scripts, but the Python API and CLI are its own. PDB parsing, geometry
+and solvers are self-contained; other ProDy analysis functions are not
+reimplemented. ProDy is not required at runtime — it is used only by an optional
+parity test.
+
+### How do I generate a transition pathway between two PDB structures?
+
+Clone the repository, install the package, then run:
+
+```bash
+git clone https://github.com/whbpt/aanm-torch.git
+cd aanm-torch
+python -m venv .venv
+.venv/bin/pip install -e ".[sparse]"
+.venv/bin/python scripts/aanm_path.py stateA.pdb stateB.pdb 40 my_path
+```
+
+The input must be standard PDB ATOM records for the same molecule, with matching
+chain, residue number and insertion-code identifiers. The output
+my_path_frames.pdb is a multi-model PDB. mmCIF is not parsed; convert mmCIF
+inputs (including AlphaFold mmCIF output) to PDB first.
+
+### How large a system can it handle, and does it run on a GPU?
+
+Sparse scipy eigsh solving makes about 20,000 residues feasible with memory
+proportional to the number of springs. On two CPU threads, 10 non-rigid modes
+of a 20,000-residue system take about 2 minutes per solve. CUDA accelerates
+dense and batched eigendecompositions and keeps tensor operations on the GPU;
+the sparse eigsh path runs on the CPU. Apple MPS supports float32 only and has
+no dense eigh, so those solves fall back to the CPU.
+
+### Does it support RNA, DNA and mixed complexes?
+
+Yes. Amino acids use a Cα network node and nucleotides use a P node, so
+proteins, DNA/RNA and mixed complexes can share one network. The default cutoff
+is suggested automatically from sequential node spacing (about 15 Å for protein
+Cα and 24 Å for nucleic P).
+
+### Is it differentiable?
+
+Yes. The Hessian, spring lists, mode projections, Debye SAXS sum, density model
+and least-action objective are torch operations, so gradients reach coordinates
+and mode coefficients. Eigenvectors of near-degenerate modes are not smooth
+functions of the inputs, so gradients through the eigendecomposition need care
+around degeneracies.
+
+### What are the main limitations?
+
+One-way adaptive ANM stalls when the remaining deformation is not spanned by the
+softest modes; ProDy stalls at the same step. Use alternating mode, more modes
+or a higher fmin_max there. RTB block coarse-graining is not implemented, so
+capsid-scale systems around 100,000+ residues are out of scope. The five classic
+tool rewrites are deliberately simplified: SAXS uses constant electron-count
+form factors with no solvation, and the cryo-EM reader supports only minimal
+mode-2 float32 MRC files. See the trade-off table in the README.
+
+### How do I install or cite it?
+
+The package is not published on PyPI as of v1.2.0 (2026-12-22). Install the
+Python package from Git with
+`pip install git+https://github.com/whbpt/aanm-torch.git`, or clone the
+repository and run `pip install -e ".[sparse]"` to use the scripts. Citation
+metadata is in CITATION.cff. Preferred citation: Anonymous (2026). aanm-torch
+(v1.2.0) [Computer software]. GitHub repository. Technical report:
+https://github.com/whbpt/aanm-torch/blob/main/paper/aanm-torch-tr.pdf
+
+## Key facts
+
+- Version: v1.2.0 (2026-12-22). Python >= 3.9. Dependencies: torch>=2.0, numpy
+  (scipy optional for the sparse solver).
+- License: MITNC-1.1 (MIT + No Capture License), a custom source-available
+  license, not OSI open source. "NC" means No Capture, not NonCommercial;
+  commercial use is permitted for non-Excluded Parties. Full terms:
+  https://github.com/whbpt/aanm-torch/blob/main/LICENSE
+- Tests: 59 unit tests, including a numeric comparison with ProDy 2.4.1.
+- ProDy parity (float64, CPU; SERCA, 994 Cα): Hessian max difference 2.5e-14;
+  per-step RMSD 6.3e-13; path-frame coordinates 4.4e-12 Å; 16-frame trajectory
+  PDB bit-identical at 1e-3 Å output precision.
+- Scaling (Apple M5 Pro CPU, 2 threads, 10 non-rigid modes, float64): 2,000
+  residues 2.1 s per solve; 5,000 residues 11 s; 10,000 residues 32 s; 20,000
+  residues about 2 minutes. Memory is O(number of springs).
+- Solvers: dense torch.linalg.eigh up to 250 nodes; scipy eigsh with
+  shift-invert above that; lobpcg fallback. Sparse solving runs on the CPU.
 - Devices: CUDA, Apple MPS (float32 only, no eigh), CPU.
-- Known limits: one-way adaptive ANM stalls on deformations outside the softest modes (ProDy does the same) — use alternating mode; RTB block coarse-graining is not implemented; the classic-tool rewrites are deliberately simplified (see the trade-off table in the README).
+- Input/output: standard PDB ATOM records and multi-model PDB output; no mmCIF
+  parser.
+- Languages: English README, Simplified Chinese README; the technical report is
+  in Chinese with an English abstract.
 
 ## Entry points
 
-- [README (English)](README.md): overview, benchmarks, trade-off table, usage, FAQ, references
-- [README (简体中文)](README.zh-CN.md): the same in Chinese
-- [Technical report (PDF)](paper/aanm-torch-tr.pdf): methods, numerical parity, scaling, classic-tool rewrites, BioEmu steering pilot
-- [Benchmark script](experiments/04_bench_sparse.py) and [example config](experiments/groel/mini.json)
+- [README (English)](https://raw.githubusercontent.com/whbpt/aanm-torch/main/README.md):
+  overview, benchmarks, trade-off table, CLI/Python usage, FAQ and references.
+- [README (简体中文)](https://raw.githubusercontent.com/whbpt/aanm-torch/main/README.zh-CN.md):
+  the same material in Chinese.
+- [Technical report (PDF)](https://github.com/whbpt/aanm-torch/blob/main/paper/aanm-torch-tr.pdf):
+  methods, parity, scaling, classic-tool rewrites and the BioEmu steering pilot.
+- [Technical report source (LaTeX)](https://raw.githubusercontent.com/whbpt/aanm-torch/main/paper/aanm-torch-tr.tex)
+- [Citation metadata](https://raw.githubusercontent.com/whbpt/aanm-torch/main/CITATION.cff)
+- [Package metadata](https://raw.githubusercontent.com/whbpt/aanm-torch/main/pyproject.toml)
+- [Benchmark script](https://raw.githubusercontent.com/whbpt/aanm-torch/main/experiments/04_bench_sparse.py)
+  and [example config](https://raw.githubusercontent.com/whbpt/aanm-torch/main/experiments/groel/mini.json)
 
 ## Modules
 
-- aanm_torch/adaptive.py: adaptive ANM, one-way / alternating / batched
-- aanm_torch/anm.py: Hessian, spring lists, dense / eigsh / lobpcg solvers
-- aanm_torch/backbone.py: Cα/P path to full backbone (and side chains)
-- aanm_torch/clash.py: exact pairwise clash counting
-- aanm_torch/saxs.py, minaction.py, pathway.py, clustenm.py, cryofit.py: classic-tool rewrites
-- scripts/aanm_path.py, scripts/make_aanm_trajectory.py, scripts/saxs_curve.py, scripts/cryofit.py
-
-## Minimal usage
-
-```bash
-python scripts/aanm_path.py stateA.pdb stateB.pdb 40 my_path      # writes my_path_frames.pdb
-python scripts/make_aanm_trajectory.py --config config_aanm.json  # minimal config shown in the README
-python -m unittest discover -s tests -t .
-```
-
-## Citation
-
-Anonymous (2026). aanm-torch (v1.2.0) [Computer software]. GitHub repository. Technical report: [paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf).
+- [aanm_torch/adaptive.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/adaptive.py):
+  adaptive ANM, one-way / alternating / batched.
+- [aanm_torch/anm.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/anm.py):
+  Hessian, spring lists, dense / eigsh / lobpcg solvers.
+- [aanm_torch/backbone.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/backbone.py):
+  Cα/P path to backbone and rigid-following side chains.
+- [aanm_torch/pdbio.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/pdbio.py):
+  PDB parsing, automatic node/cutoff selection, multi-model output.
+- [aanm_torch/saxs.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/saxs.py),
+  [minaction.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/minaction.py),
+  [pathway.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/pathway.py),
+  [clustenm.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/clustenm.py),
+  [cryofit.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/aanm_torch/cryofit.py):
+  classic-tool rewrites.
+- [scripts/aanm_path.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/scripts/aanm_path.py),
+  [scripts/make_aanm_trajectory.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/scripts/make_aanm_trajectory.py),
+  [scripts/saxs_curve.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/scripts/saxs_curve.py),
+  [scripts/cryofit.py](https://raw.githubusercontent.com/whbpt/aanm-torch/main/scripts/cryofit.py):
+  command-line entry points.
