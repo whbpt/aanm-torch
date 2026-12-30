@@ -201,7 +201,8 @@ def solve_modes(coords, n_modes, cutoff=15.0, gamma=1.0, solver="auto", n_zero=6
 
 def disconnected(coords, cutoff=15.0, chunk=1024):
     """True if any bead's nearest neighbour is farther than `cutoff` (ProDy
-    checkDisconnection stopping criterion), chunked to bound memory."""
+    checkDisconnection stopping criterion; translated from ProDy, MIT
+    License, see THIRD_PARTY_LICENSES.md), chunked to bound memory."""
     N = coords.shape[0]
     if N < 3:
         return False

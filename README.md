@@ -12,7 +12,7 @@
 
 | | |
 |---|---|
-| Version | v1.2.0 (updated 2026-12-22) |
+| Version | v1.2.1 (updated 2026-12-30) |
 | Package | [PyPI: aanm-torch](https://pypi.org/project/aanm-torch/) |
 | Python | 3.9 or newer |
 | License | MITNC-1.1 (source-available; No Capture, not NonCommercial) |
@@ -224,16 +224,16 @@ See the citation block below.
 
 If you use aanm-torch in academic work, cite the software and the technical report. GitHub's **Cite this repository** button reads [CITATION.cff](CITATION.cff).
 
-> Anonymous (2026). *aanm-torch* (v1.2.0) [Computer software]. GitHub repository.
-> Anonymous (2026). *aanm-torch: 面向构象动力学的可微弹性网络工具包* (Technical report, v1.2). [paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf)
+> Haobo Wang (2026). *aanm-torch* (v1.2.1) [Computer software]. GitHub repository.
+> Haobo Wang (2026). *aanm-torch: 面向构象动力学的可微弹性网络工具包* (Technical report, v1.2). [paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf)
 
 ```bibtex
 @misc{aanmtorch2026,
-  author       = {{Anonymous}},
+  author       = {Wang, Haobo},
   title        = {aanm-torch: a differentiable elastic-network toolkit for conformational dynamics},
   year         = {2026},
   howpublished = {GitHub repository},
-  note         = {Version 1.2.0; technical report in the repository}
+  note         = {Version 1.2.1; technical report in the repository}
 }
 ```
 
@@ -303,3 +303,5 @@ Python 3.9 or newer; `torch >= 2.0` and `numpy`; `scipy` is optional and enables
 ## License
 
 [MITNC-1.1](LICENSE) (MIT + No Capture License), a source-available license and not an OSI open-source license. Commercial use, modification, redistribution and resale are permitted for non-Excluded Parties; "NC" means No Capture, not NonCommercial. The full terms, including the Excluded Party and AI text-and-data-mining provisions, are in [LICENSE](LICENSE).
+
+The adaptive-ANM stepping in `aanm_torch/adaptive.py` is translated from ProDy 2.4.1 (`calcAdaptiveANM`), Copyright (C) 2010-2014 University of Pittsburgh, MIT License; the MIT notice is reproduced in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Those portions stay under the MIT License; everything else is MITNC-1.1.

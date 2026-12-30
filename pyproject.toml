@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aanm-torch"
-version = "1.2.0"
+version = "1.2.1"
 description = "PyTorch adaptive anisotropic network model (ANM) toolkit for conformational transition pathways, morph trajectories, and differentiable structural-biology tools."
 readme = "README.md"
 requires-python = ">=3.9"
-authors = [{ name = "Anonymous" }]
+authors = [{ name = "Haobo Wang" }]
 license = "LicenseRef-MITNC-1.1"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
 dependencies = [
     "torch>=2.0",
     "numpy",

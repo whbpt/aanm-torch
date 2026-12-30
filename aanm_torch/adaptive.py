@@ -6,6 +6,11 @@ The per-step math lives in _step_core so the sequential, alternating and
 batched drivers are guaranteed to apply identical updates; only the
 eigendecomposition differs (per-matrix, or one stacked batched eigh for all
 still-running transitions).
+
+Derived from ProDy 2.4.1, prody/dynamics/adaptive.py (calcStep,
+checkConvergence and the one-way/alternating drivers), Copyright (C)
+2010-2014 University of Pittsburgh, MIT License. The MIT notice is
+reproduced in THIRD_PARTY_LICENSES.md at the repository root.
 """
 import sys
 

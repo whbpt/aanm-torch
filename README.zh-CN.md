@@ -12,7 +12,7 @@
 
 | | |
 |---|---|
-| 版本 | v1.2.0(2026-12-22 更新) |
+| 版本 | v1.2.1(2026-12-30 更新) |
 | 软件包 | [PyPI: aanm-torch](https://pypi.org/project/aanm-torch/) |
 | Python | 3.9 或更新 |
 | 许可证 | MITNC-1.1(源码可用;No Capture,不是 NonCommercial) |
@@ -289,16 +289,16 @@ print(info["converged"], info["rmsds"][-1])
 
 学术工作中使用 aanm-torch,请引用软件和技术报告。GitHub 的 **Cite this repository** 按钮读取 [CITATION.cff](CITATION.cff)。
 
-> Anonymous (2026). *aanm-torch* (v1.2.0) [Computer software]. GitHub repository.
-> Anonymous (2026). *aanm-torch: 面向构象动力学的可微弹性网络工具包*(技术报告,v1.2)。[paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf)
+> Haobo Wang (2026). *aanm-torch* (v1.2.1) [Computer software]. GitHub repository.
+> Haobo Wang (2026). *aanm-torch: 面向构象动力学的可微弹性网络工具包*(技术报告,v1.2)。[paper/aanm-torch-tr.pdf](paper/aanm-torch-tr.pdf)
 
 ```bibtex
 @misc{aanmtorch2026,
-  author       = {{Anonymous}},
+  author       = {Wang, Haobo},
   title        = {aanm-torch: a differentiable elastic-network toolkit for conformational dynamics},
   year         = {2026},
   howpublished = {GitHub repository},
-  note         = {Version 1.2.0; technical report in the repository}
+  note         = {Version 1.2.1; technical report in the repository}
 }
 ```
 
@@ -333,3 +333,5 @@ Python 3.9 或更新;`torch >= 2.0`、`numpy`;大体系稀疏求解可选 `scipy
 ## 许可证
 
 [MITNC-1.1](LICENSE)(MIT + No Capture License),属于源码可用许可证,不是 OSI 开源许可证。非 Excluded Party 可以商用、修改、再分发和转售;这里的 NC 是 No Capture,不是 NonCommercial。完整条款(含 Excluded Party 与 AI 文本/数据挖掘限制)见 [LICENSE](LICENSE)。
+
+`aanm_torch/adaptive.py` 里的自适应 ANM 步进译自 ProDy 2.4.1 的 `calcAdaptiveANM`(Copyright (C) 2010-2014 University of Pittsburgh,MIT License),MIT 许可声明全文见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。这部分仍按 MIT 许可,其余部分为 MITNC-1.1。

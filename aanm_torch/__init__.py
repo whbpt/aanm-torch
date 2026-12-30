@@ -9,7 +9,7 @@ NMFF-style cryo-EM flexible fitting). See README.md.
 """
 import torch
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 
 AANM_ONEWAY = 1
 

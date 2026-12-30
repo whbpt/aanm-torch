@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use aanm-torch in academic work, cite this software and its technical report."
 type: software
 title: "aanm-torch: a differentiable elastic-network toolkit for conformational dynamics"
-version: 1.2.0
-date-released: 2026-12-22
+version: 1.2.1
+date-released: 2026-12-30
 abstract: >-
   PyTorch toolkit for anisotropic network model (ANM) and normal mode analysis
   (NMA) conformational dynamics, including a numerically faithful rewrite of
@@ -12,7 +12,7 @@ abstract: >-
   MinActionPath, an ANMPathway-style two-sided pathway, ClustENM-style sampling,
   and NMFF-style cryo-EM flexible fitting.
 authors:
-  - name: "Anonymous"
+  - name: "Haobo Wang"
 repository-code: "https://github.com/whbpt/aanm-torch"
 url: "https://github.com/whbpt/aanm-torch"
 repository-artifact: "https://pypi.org/project/aanm-torch/"
