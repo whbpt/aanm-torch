@@ -85,18 +85,19 @@ mode-2 float32 MRC files. See the trade-off table in the README.
 
 ### How do I install or cite it?
 
-The package is not published on PyPI as of v1.2.0 (2026-12-22). Install the
-Python package from Git with
-`pip install git+https://github.com/whbpt/aanm-torch.git`, or clone the
-repository and run `pip install -e ".[sparse]"` to use the scripts. Citation
-metadata is in CITATION.cff. Preferred citation: Anonymous (2026). aanm-torch
-(v1.2.0) [Computer software]. GitHub repository. Technical report:
+Install the Python package from PyPI with
+`python -m pip install "aanm-torch[sparse]"` (omit `[sparse]` if scipy is not
+needed). The command-line scripts live in the repository: clone it and run
+`pip install -e ".[sparse]"` to use them from a checkout. Citation metadata is
+in CITATION.cff. Preferred citation: Anonymous (2026). aanm-torch (v1.2.0)
+[Computer software]. GitHub repository. Technical report:
 https://github.com/whbpt/aanm-torch/blob/main/paper/aanm-torch-tr.pdf
 
 ## Key facts
 
 - Version: v1.2.0 (2026-12-22). Python >= 3.9. Dependencies: torch>=2.0, numpy
   (scipy optional for the sparse solver).
+- PyPI package: https://pypi.org/project/aanm-torch/
 - License: MITNC-1.1 (MIT + No Capture License), a custom source-available
   license, not OSI open source. "NC" means No Capture, not NonCommercial;
   commercial use is permitted for non-Excluded Parties. Full terms:

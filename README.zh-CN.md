@@ -2,7 +2,7 @@
 
 **简体中文** | [English](README.md)
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/aanm-torch.svg)](https://pypi.org/project/aanm-torch/) [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 **aanm-torch** 是用 **PyTorch** 重写的**各向异性网络模型(ANM)**与**正则模式分析(NMA)**工具包。核心是 ProDy **自适应 ANM**(AANM,`calcAdaptiveANM`)形变管线的忠实移植:给定同一蛋白或核酸的两个构象,沿最软的集体模式把一个形变到另一个,把构象转变路径或 morph 轨迹写成多模型 PDB。支持蛋白质、DNA/RNA 及混合复合物,靠稀疏特征求解做到约 **2 万个残基**,可在 CUDA、Apple MPS 或 CPU 上运行,并且**全程可微**。另附五个经典工具的 torch 重写:Debye SAXS、MinActionPath、ANMPathway 式双向路径、ClustENM 式系综采样、NMFF 式 cryo-EM 柔性拟合。
 
@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | 版本 | v1.2.0(2026-12-22 更新) |
+| 软件包 | [PyPI: aanm-torch](https://pypi.org/project/aanm-torch/) |
 | Python | 3.9 或更新 |
 | 许可证 | MITNC-1.1(源码可用;No Capture,不是 NonCommercial) |
 | 依赖 | `torch >= 2.0`、`numpy`;`scipy` 可选(大体系的稀疏求解) |
@@ -110,6 +111,10 @@ tests/                    # 59 个 unittest 用例 + ProDy 对比
 ## 用法
 
 ```bash
+# Python 包与 Python API
+python -m pip install "aanm-torch[sparse]"    # 不需要 scipy 时去掉 [sparse]
+
+# 命令行脚本在仓库里
 git clone https://github.com/whbpt/aanm-torch.git
 cd aanm-torch
 python -m venv .venv
@@ -230,7 +235,7 @@ print(info["converged"], info["rmsds"][-1])
 
 ### 能用 pip 安装吗?
 
-截至 v1.2.0(2026-12-22)尚未发布到 PyPI。可以直接从 Git 安装 Python 包:`pip install git+https://github.com/whbpt/aanm-torch.git`;也可以克隆仓库后运行 `pip install -e ".[sparse]"`,命令行脚本在仓库内执行。`sparse` 额外项会装上大体系需要的 scipy。
+可以。Python 包用 `python -m pip install "aanm-torch[sparse]"` 安装;不需要 scipy 就去掉 `[sparse]`。命令行脚本在仓库里,克隆后运行 `pip install -e ".[sparse]"` 即可在本地检出中使用。`sparse` 额外项会装上大体系求解器需要的 scipy。
 
 ### 运行需要 ProDy 吗?
 

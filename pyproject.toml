@@ -45,6 +45,7 @@ sparse = ["scipy"]
 [project.urls]
 Homepage = "https://github.com/whbpt/aanm-torch"
 Repository = "https://github.com/whbpt/aanm-torch"
+PyPI = "https://pypi.org/project/aanm-torch/"
 Issues = "https://github.com/whbpt/aanm-torch/issues"
 Documentation = "https://github.com/whbpt/aanm-torch#readme"
 Citation = "https://github.com/whbpt/aanm-torch/blob/main/CITATION.cff"

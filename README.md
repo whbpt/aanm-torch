@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/aanm-torch.svg)](https://pypi.org/project/aanm-torch/) [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 **aanm-torch** is a PyTorch toolkit for the **anisotropic network model (ANM)** and **normal mode analysis (NMA)**. Its core is a numerically faithful, GPU-ready rewrite of ProDy's **adaptive ANM** (AANM) morphing pipeline (`calcAdaptiveANM`): given two structures of the same protein or nucleic acid, it deforms one into the other along the softest collective modes and writes the conformational transition pathway or morph trajectory as a multi-model PDB. It handles proteins, DNA/RNA and mixed complexes, scales to about **20,000 residues** with sparse eigensolvers, runs on CUDA, Apple MPS or CPU, and is **end-to-end differentiable**. It also ships torch rewrites of five classic tools: Debye SAXS, MinActionPath, an ANMPathway-style two-sided pathway, ClustENM-style ensemble sampling and NMFF-style cryo-EM flexible fitting.
 
@@ -13,6 +13,7 @@
 | | |
 |---|---|
 | Version | v1.2.0 (updated 2026-12-22) |
+| Package | [PyPI: aanm-torch](https://pypi.org/project/aanm-torch/) |
 | Python | 3.9 or newer |
 | License | MITNC-1.1 (source-available; No Capture, not NonCommercial) |
 | Dependencies | `torch >= 2.0`, `numpy`; `scipy` optional (sparse solver for large systems) |
@@ -83,6 +84,10 @@ The sparse solver draws level with the dense one at about 500 residues and is 1.
 ## Install and quick start
 
 ```bash
+# Python package and Python API
+python -m pip install "aanm-torch[sparse]"    # omit [sparse] if scipy is not needed
+
+# command-line scripts live in the repository
 git clone https://github.com/whbpt/aanm-torch.git
 cd aanm-torch
 python -m venv .venv
@@ -165,7 +170,7 @@ No. It reproduces the numerical behavior of ProDy 2.4.1's `calcAdaptiveANM` core
 
 ### Can I install aanm-torch with pip?
 
-It is not published on PyPI as of v1.2.0 (2026-12-22). Install the Python package directly from Git (`pip install git+https://github.com/whbpt/aanm-torch.git`) or clone the repository and run `pip install -e ".[sparse]"`; the command-line scripts are run from the clone. The `sparse` extra adds scipy for large systems.
+Yes. Install the Python package from PyPI with `python -m pip install "aanm-torch[sparse]"`; omit `[sparse]` if scipy is not needed. The command-line scripts live in the repository, so clone it and run `pip install -e ".[sparse]"` to use them from a checkout. The `sparse` extra adds scipy for the large-system solver.
 
 ### Does aanm-torch require ProDy?
 

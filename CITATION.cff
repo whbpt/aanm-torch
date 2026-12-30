@@ -15,6 +15,7 @@ authors:
   - name: "Anonymous"
 repository-code: "https://github.com/whbpt/aanm-torch"
 url: "https://github.com/whbpt/aanm-torch"
+repository-artifact: "https://pypi.org/project/aanm-torch/"
 license-url: "https://github.com/whbpt/aanm-torch/blob/main/LICENSE"
 keywords:
   - adaptive ANM
